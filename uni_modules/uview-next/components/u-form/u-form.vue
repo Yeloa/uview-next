@@ -190,18 +190,19 @@
 								if (event && !trigger.includes(event)) continue;
 							}
 							
-							const { errors } = await this.asyncSchema(propertyName, propertyVal, ruleItem);
+																					const { errors } = await this.asyncSchema(propertyName, propertyVal, ruleItem);
 				
 							if (uni.$u.test.array(errors)) {
 								errors.forEach(item => {
 									item.prop = child.prop;
 									childErrors.push(item);
 								})
-								child.message = childErrors[0].hasOwnProperty('message') ? childErrors[0].message : null;
-							}else{
-								child.message = null;
 							}
+							// 所有规则跑完后再写入 message，避免后续通过的规则把先前失败的提示清掉
 						}
+						child.message = childErrors.length && childErrors[0].hasOwnProperty('message')
+							? childErrors[0].message
+							: null;
 
 						resolve(childErrors)
 					});
